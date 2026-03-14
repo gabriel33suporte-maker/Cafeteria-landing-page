@@ -1,0 +1,544 @@
+import React, { useState, useEffect } from 'react';
+import { 
+  Coffee, 
+  MapPin, 
+  Clock, 
+  Star, 
+  Instagram, 
+  Phone, 
+  Menu as MenuIcon, 
+  X, 
+  ChevronRight,
+  MessageCircle,
+  Mail,
+  Send
+} from 'lucide-react';
+
+// --- CUSTOM HOOK FOR SCROLL ANIMATIONS ---
+const useScrollAnimation = () => {
+  useEffect(() => {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('animate-fade-in-up');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+
+    const hiddenElements = document.querySelectorAll('.reveal');
+    hiddenElements.forEach((el) => observer.observe(el));
+
+    return () => observer.disconnect();
+  }, []);
+};
+
+export default function App() {
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [activeMenuCategory, setActiveMenuCategory] = useState('Cafés');
+
+  useScrollAnimation();
+
+  // Handle Navbar Background on Scroll
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 50);
+    };
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const menuData = {
+    'Cafés': [
+      { name: 'Espresso', desc: 'Curto, intenso e com uma crema perfeita.', price: 'R$ 8,00', img: 'https://images.unsplash.com/photo-1510591509098-f4fdc6d0ff04?q=80&w=500&auto=format&fit=crop' },
+      { name: 'Cappuccino', desc: 'Espresso, leite vaporizado e uma espessa camada de espuma.', price: 'R$ 14,00', img: 'https://images.unsplash.com/photo-1534778101976-62847782c213?q=80&w=500&auto=format&fit=crop' },
+      { name: 'Latte', desc: 'Suave e cremoso, com uma dose de espresso e muito leite.', price: 'R$ 15,00', img: 'https://images.unsplash.com/photo-1572442388796-11668a67e53d?q=80&w=500&auto=format&fit=crop' },
+      { name: 'Mocha', desc: 'Espresso, calda de chocolate artesanal e leite cremoso.', price: 'R$ 16,00', img: 'https://images.unsplash.com/photo-1578314675249-a694d3fa7ce7?q=80&w=500&auto=format&fit=crop' },
+      { name: 'Café Gelado', desc: 'Extração a frio por 12 horas, refrescante e suave.', price: 'R$ 16,00', img: 'https://images.unsplash.com/photo-1499961024600-ad094db305cc?q=80&w=500&auto=format&fit=crop' },
+    ],
+    'Acompanhamentos': [
+      { name: 'Croissant Tradicional', desc: 'Massa folhada, amanteigada e assada na hora.', price: 'R$ 12,00', img: 'https://images.unsplash.com/photo-1555507036-ab1f40ce88cb?q=80&w=500&auto=format&fit=crop' },
+      { name: 'Pão de Queijo', desc: 'Receita mineira tradicional, crocante por fora e macio por dentro.', price: 'R$ 8,00', img: 'https://images.unsplash.com/photo-1596662951482-0c4ba74a6df6?q=80&w=500&auto=format&fit=crop' },
+      { name: 'Bolo de Chocolate', desc: 'Fatia generosa com cobertura de ganache meio amargo.', price: 'R$ 15,00', img: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?q=80&w=500&auto=format&fit=crop' },
+      { name: 'Cookies Artesanais', desc: 'Massa de baunilha com gotas de chocolate belga.', price: 'R$ 10,00', img: 'https://images.unsplash.com/photo-1499636136210-6f4ee915583e?q=80&w=500&auto=format&fit=crop' },
+    ],
+    'Bebidas Especiais': [
+      { name: 'Frappuccino', desc: 'Café batido com gelo, leite e chantilly.', price: 'R$ 20,00', img: 'https://images.unsplash.com/photo-1662047864453-61bba107931b?q=80&w=500&auto=format&fit=crop' },
+      { name: 'Chocolate Quente', desc: 'Cremoso, feito com cacau 70% e um toque de canela.', price: 'R$ 18,00', img: 'https://images.unsplash.com/photo-1542990253-0d0f5be5f0ed?q=80&w=500&auto=format&fit=crop' },
+      { name: 'Matcha Latte', desc: 'Chá verde premium moído com leite vaporizado.', price: 'R$ 19,00', img: 'https://images.unsplash.com/photo-1536514498073-50e69d39c6cf?q=80&w=500&auto=format&fit=crop' },
+    ]
+  };
+
+  const scrollToSection = (id) => {
+    setIsMobileMenuOpen(false);
+    const element = document.getElementById(id);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  return (
+    <div className="font-sans text-stone-800 bg-[#FAF7F2] min-h-screen">
+      <style dangerouslySetInnerHTML={{__html: `
+        @import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap');
+        
+        .font-serif { font-family: 'Lora', serif; }
+        .font-sans { font-family: 'Inter', sans-serif; }
+        
+        html { scroll-behavior: smooth; }
+        
+        .reveal {
+          opacity: 0;
+          transform: translateY(30px);
+          transition: all 0.8s ease-out;
+        }
+        
+        .animate-fade-in-up {
+          opacity: 1;
+          transform: translateY(0);
+        }
+
+        .text-shadow-sm { text-shadow: 1px 1px 3px rgba(0,0,0,0.5); }
+        .text-shadow-md { text-shadow: 2px 2px 6px rgba(0,0,0,0.6); }
+      `}} />
+
+      {/* --- NAVBAR --- */}
+      <nav className={`fixed w-full z-50 transition-all duration-300 ${isScrolled ? 'bg-[#FAF7F2]/95 backdrop-blur-md shadow-sm py-3' : 'bg-transparent py-5'}`}>
+        <div className="max-w-7xl mx-auto px-6 flex justify-between items-center">
+          <div className="flex items-center gap-2 cursor-pointer" onClick={() => scrollToSection('home')}>
+            <Coffee className={isScrolled ? 'text-amber-900' : 'text-white'} size={28} />
+            <span className={`font-serif font-bold text-2xl tracking-wide ${isScrolled ? 'text-amber-900' : 'text-white'}`}>
+              Aurum Café
+            </span>
+          </div>
+
+          {/* Desktop Menu */}
+          <div className="hidden md:flex items-center gap-8">
+            {['Sobre', 'Cardápio', 'Galeria', 'Avaliações', 'Contato'].map((item) => (
+              <button 
+                key={item} 
+                onClick={() => scrollToSection(item.toLowerCase().replace('ç', 'c').replace('õ', 'o'))}
+                className={`text-sm font-medium tracking-wide uppercase transition-colors hover:text-amber-600 ${isScrolled ? 'text-stone-600' : 'text-stone-200'}`}
+              >
+                {item}
+              </button>
+            ))}
+            <button 
+              onClick={() => scrollToSection('contato')}
+              className={`px-5 py-2 rounded-full font-medium transition-all duration-300 ${
+                isScrolled 
+                  ? 'bg-amber-900 text-white hover:bg-amber-800 shadow-md' 
+                  : 'bg-white text-amber-900 hover:bg-stone-100'
+              }`}
+            >
+              Fazer Pedido
+            </button>
+          </div>
+
+          {/* Mobile Menu Toggle */}
+          <button 
+            className="md:hidden"
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+          >
+            {isMobileMenuOpen ? (
+              <X size={28} className={isScrolled ? 'text-stone-800' : 'text-white'} />
+            ) : (
+              <MenuIcon size={28} className={isScrolled ? 'text-stone-800' : 'text-white'} />
+            )}
+          </button>
+        </div>
+
+        {/* Mobile Menu Dropdown */}
+        <div className={`md:hidden absolute top-full left-0 w-full bg-[#FAF7F2] shadow-xl transition-all duration-300 overflow-hidden ${isMobileMenuOpen ? 'max-h-96 py-4' : 'max-h-0 py-0'}`}>
+          <div className="flex flex-col items-center gap-4">
+            {['Sobre', 'Cardápio', 'Galeria', 'Avaliações', 'Contato'].map((item) => (
+              <button 
+                key={item} 
+                onClick={() => scrollToSection(item.toLowerCase().replace('ç', 'c').replace('õ', 'o'))}
+                className="text-stone-600 font-medium text-lg w-full py-2 hover:bg-amber-50"
+              >
+                {item}
+              </button>
+            ))}
+          </div>
+        </div>
+      </nav>
+
+      {/* --- HERO SECTION --- */}
+      <section id="home" className="relative h-screen flex items-center justify-center overflow-hidden">
+        <div className="absolute inset-0 z-0">
+          <img 
+            src="https://images.unsplash.com/photo-1497935586351-b67a49e012bf?q=80&w=2000&auto=format&fit=crop" 
+            alt="Barista preparando café" 
+            className="w-full h-full object-cover scale-105 animate-[pulse_20s_ease-in-out_infinite_alternate]"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/50 to-transparent"></div>
+        </div>
+        
+        <div className="relative z-10 max-w-7xl mx-auto px-6 w-full pt-20">
+          <div className="max-w-2xl reveal">
+            <span className="text-amber-400 font-medium tracking-widest uppercase text-sm mb-4 block text-shadow-sm">
+              Especialistas em grãos selecionados
+            </span>
+            <h1 className="text-5xl md:text-7xl font-serif text-white leading-tight mb-6 text-shadow-md">
+              O melhor café da cidade, feito com <span className="text-amber-400 italic">paixão.</span>
+            </h1>
+            <p className="text-stone-200 text-lg md:text-xl mb-10 max-w-lg text-shadow-sm font-light">
+              Uma experiência única em cada xícara. Venha conhecer nosso ambiente aconchegante e saborear grãos de alta qualidade.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4">
+              <button 
+                onClick={() => scrollToSection('cardapio')}
+                className="px-8 py-4 bg-amber-600 hover:bg-amber-700 text-white rounded-full font-medium transition-all shadow-lg hover:shadow-xl hover:-translate-y-1 flex items-center justify-center gap-2"
+              >
+                Ver Cardápio <ChevronRight size={18} />
+              </button>
+              <button 
+                onClick={() => scrollToSection('contato')}
+                className="px-8 py-4 bg-transparent border border-white hover:bg-white/10 text-white rounded-full font-medium transition-all backdrop-blur-sm flex items-center justify-center"
+              >
+                Fazer Pedido
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* --- ABOUT SECTION --- */}
+      <section id="sobre" className="py-24 bg-[#FAF7F2]">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+            <div className="reveal">
+              <h2 className="text-4xl md:text-5xl font-serif text-amber-950 mb-6">Sobre Nossa Cafeteria</h2>
+              <div className="w-20 h-1 bg-amber-600 mb-8"></div>
+              <p className="text-stone-600 text-lg mb-6 leading-relaxed">
+                Nascida do sonho de compartilhar momentos genuínos, a <strong className="text-amber-900">Aurum Café</strong> é mais do que uma cafeteria. É um refúgio para quem busca pausar a rotina e apreciar as pequenas coisas da vida.
+              </p>
+              <p className="text-stone-600 text-lg mb-8 leading-relaxed">
+                Trabalhamos exclusivamente com grãos especiais 100% arábica, selecionados de pequenos produtores brasileiros e torrados artesanalmente para extrair notas surpreendentes em cada preparo. Nosso ambiente foi cuidadosamente planejado para abraçar você com conforto, aroma e sabor.
+              </p>
+              <div className="grid grid-cols-2 gap-6">
+                <div className="border-l-2 border-amber-300 pl-4">
+                  <h4 className="font-serif text-2xl text-amber-900">100%</h4>
+                  <p className="text-sm text-stone-500 uppercase tracking-wide mt-1">Grãos Arábica</p>
+                </div>
+                <div className="border-l-2 border-amber-300 pl-4">
+                  <h4 className="font-serif text-2xl text-amber-900">Artesanal</h4>
+                  <p className="text-sm text-stone-500 uppercase tracking-wide mt-1">Torra Própria</p>
+                </div>
+              </div>
+            </div>
+            
+            <div className="grid grid-cols-2 gap-4 reveal" style={{ transitionDelay: '200ms' }}>
+              <img 
+                src="https://images.unsplash.com/photo-1600093463592-8e36ae95ef56?q=80&w=800&auto=format&fit=crop" 
+                alt="Barista" 
+                className="w-full h-64 object-cover rounded-2xl rounded-tr-[4rem] shadow-lg"
+              />
+              <img 
+                src="https://images.unsplash.com/photo-1559525839-b184a4d698c7?q=80&w=800&auto=format&fit=crop" 
+                alt="Grãos de café" 
+                className="w-full h-64 object-cover rounded-2xl rounded-bl-[4rem] shadow-lg mt-8"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* --- MENU SECTION --- */}
+      <section id="cardapio" className="py-24 bg-white relative">
+        <div className="absolute top-0 left-0 w-full h-full overflow-hidden opacity-5 pointer-events-none">
+          {/* Subtle background pattern could go here */}
+        </div>
+        
+        <div className="max-w-7xl mx-auto px-6 relative z-10">
+          <div className="text-center mb-16 reveal">
+            <span className="text-amber-600 font-medium tracking-widest uppercase text-sm mb-2 block">
+              Sabores Inesquecíveis
+            </span>
+            <h2 className="text-4xl md:text-5xl font-serif text-amber-950">Nosso Cardápio</h2>
+            <div className="w-20 h-1 bg-amber-600 mx-auto mt-6"></div>
+          </div>
+
+          {/* Menu Categories */}
+          <div className="flex flex-wrap justify-center gap-4 mb-12 reveal">
+            {Object.keys(menuData).map((category) => (
+              <button
+                key={category}
+                onClick={() => setActiveMenuCategory(category)}
+                className={`px-6 py-2 rounded-full font-medium transition-all duration-300 ${
+                  activeMenuCategory === category 
+                    ? 'bg-amber-900 text-white shadow-md' 
+                    : 'bg-[#FAF7F2] text-stone-600 hover:bg-amber-100 hover:text-amber-900'
+                }`}
+              >
+                {category}
+              </button>
+            ))}
+          </div>
+
+          {/* Menu Items Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-8 reveal">
+            {menuData[activeMenuCategory].map((item, index) => (
+              <div key={index} className="flex gap-4 group items-center bg-[#FAF7F2] p-4 rounded-2xl transition-all hover:bg-white hover:shadow-xl border border-transparent hover:border-amber-100">
+                <div className="w-20 h-20 rounded-full overflow-hidden flex-shrink-0 shadow-sm group-hover:shadow-md transition-all">
+                  <img src={item.img} alt={item.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
+                </div>
+                <div className="flex-grow">
+                  <div className="flex justify-between items-baseline mb-1">
+                    <h3 className="font-serif text-xl text-amber-950">{item.name}</h3>
+                    <div className="flex-grow border-b border-dotted border-amber-300 mx-3 relative top-[-4px]"></div>
+                    <span className="font-semibold text-amber-700 whitespace-nowrap">{item.price}</span>
+                  </div>
+                  <p className="text-stone-500 text-sm">{item.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+          
+          <div className="mt-16 text-center reveal">
+            <button 
+              onClick={() => scrollToSection('contato')}
+              className="inline-flex items-center gap-2 px-8 py-3 bg-amber-900 hover:bg-amber-950 text-white rounded-full font-medium transition-all shadow-md hover:shadow-lg"
+            >
+              Fazer Pedido Completo <ChevronRight size={18} />
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* --- GALLERY SECTION --- */}
+      <section id="galeria" className="py-24 bg-[#1C140F]">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="text-center mb-16 reveal">
+            <span className="text-amber-500 font-medium tracking-widest uppercase text-sm mb-2 block">
+              Nosso Espaço
+            </span>
+            <h2 className="text-4xl md:text-5xl font-serif text-white">Galeria</h2>
+            <div className="w-20 h-1 bg-amber-600 mx-auto mt-6"></div>
+          </div>
+
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 auto-rows-[200px] reveal">
+            <div className="col-span-2 row-span-2 rounded-2xl overflow-hidden relative group">
+              <img src="https://images.unsplash.com/photo-1445116572660-236099ec97a0?q=80&w=1000&auto=format&fit=crop" alt="Interior da Cafeteria" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+              <div className="absolute inset-0 bg-black/20 group-hover:bg-transparent transition-colors duration-500"></div>
+            </div>
+            <div className="rounded-2xl overflow-hidden relative group">
+              <img src="https://images.unsplash.com/photo-1495474472205-51f7d4c092c4?q=80&w=500&auto=format&fit=crop" alt="Latte Art" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+            </div>
+            <div className="rounded-2xl overflow-hidden relative group">
+              <img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?q=80&w=500&auto=format&fit=crop" alt="Café Coado" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+            </div>
+            <div className="col-span-2 rounded-2xl overflow-hidden relative group">
+              <img src="https://images.unsplash.com/photo-1481833702859-0a9117f7b311?q=80&w=1000&auto=format&fit=crop" alt="Mesa com sobremesas" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* --- REVIEWS SECTION --- */}
+      <section id="avaliacoes" className="py-24 bg-[#FAF7F2]">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="text-center mb-16 reveal">
+            <h2 className="text-4xl md:text-5xl font-serif text-amber-950">O Que Dizem Nossos Clientes</h2>
+            <div className="w-20 h-1 bg-amber-600 mx-auto mt-6"></div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 reveal">
+            {[
+              { text: "Melhor café que já tomei! Ambiente incrível e atendimento impecável. O espresso é perfeito.", name: "Mariana Silva" },
+              { text: "O croissant de amêndoas com o cappuccino formam a dupla perfeita. Meu lugar favorito para ler e relaxar.", name: "João Pedro" },
+              { text: "Cafés especiais de verdade. Dá para sentir o cuidado e a paixão em cada detalhe, desde o grão até a xícara.", name: "Ana Carolina" }
+            ].map((review, index) => (
+              <div key={index} className="bg-white p-8 rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)] transition-shadow">
+                <div className="flex gap-1 mb-4">
+                  {[...Array(5)].map((_, i) => <Star key={i} size={20} className="fill-amber-400 text-amber-400" />)}
+                </div>
+                <p className="text-stone-600 mb-6 italic leading-relaxed">"{review.text}"</p>
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 bg-amber-100 rounded-full flex items-center justify-center text-amber-800 font-serif font-bold">
+                    {review.name.charAt(0)}
+                  </div>
+                  <span className="font-medium text-amber-950">{review.name}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* --- LOCATION & HOURS SECTION --- */}
+      <section className="py-24 bg-white">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 bg-[#FAF7F2] rounded-[3rem] overflow-hidden shadow-xl reveal">
+            
+            <div className="p-10 md:p-16 flex flex-col justify-center">
+              <h2 className="text-3xl md:text-4xl font-serif text-amber-950 mb-8">Venha nos Visitar</h2>
+              
+              <div className="space-y-8">
+                <div className="flex items-start gap-4">
+                  <div className="w-12 h-12 bg-amber-100 rounded-full flex items-center justify-center flex-shrink-0">
+                    <MapPin className="text-amber-700" size={24} />
+                  </div>
+                  <div>
+                    <h4 className="font-serif text-xl text-amber-950 mb-1">Localização</h4>
+                    <p className="text-stone-600">Av. Paulista, 1000 - Bela Vista<br/>São Paulo - SP, 01310-100</p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-4">
+                  <div className="w-12 h-12 bg-amber-100 rounded-full flex items-center justify-center flex-shrink-0">
+                    <Clock className="text-amber-700" size={24} />
+                  </div>
+                  <div>
+                    <h4 className="font-serif text-xl text-amber-950 mb-1">Horário de Funcionamento</h4>
+                    <p className="text-stone-600">
+                      <span className="font-medium">Seg a Sex:</span> 07h às 20h<br/>
+                      <span className="font-medium">Sáb e Dom:</span> 08h às 22h
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="h-64 lg:h-auto min-h-[400px]">
+              {/* Google Maps Embed */}
+              <iframe 
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1m2!1s0x94ce59c8da0aa315%3A0xd59f9431f2c9776a!2sAv.%20Paulista%20-%20Bela%20Vista%2C%20S%C3%A3o%20Paulo%20-%20SP!5e0!3m2!1spt-BR!2sbr!4v1690000000000!5e0" 
+                width="100%" 
+                height="100%" 
+                style={{ border: 0 }} 
+                allowFullScreen="" 
+                loading="lazy" 
+                referrerPolicy="no-referrer-when-downgrade"
+                title="Mapa da localização"
+                className="w-full h-full grayscale-[20%] contrast-125"
+              ></iframe>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      {/* --- CONTACT & ORDER SECTION --- */}
+      <section id="contato" className="py-24 bg-amber-950 text-stone-300">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 reveal">
+            
+            <div>
+              <h2 className="text-4xl md:text-5xl font-serif text-white mb-6">Faça seu Pedido</h2>
+              <p className="mb-10 text-stone-400 text-lg">
+                Prefere saborear nosso café no conforto da sua casa? Faça seu pedido online ou entre em contato para reservas e dúvidas.
+              </p>
+
+              <div className="flex flex-col gap-4">
+                <a href="#" className="flex items-center justify-between p-4 bg-white/10 hover:bg-amber-600/50 rounded-2xl transition-colors group">
+                  <div className="flex items-center gap-4">
+                    <div className="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center text-white">
+                      <MessageCircle size={24} />
+                    </div>
+                    <div>
+                      <h4 className="font-medium text-white">Pedir via WhatsApp</h4>
+                      <p className="text-sm text-stone-400 group-hover:text-stone-200">(11) 99999-0000</p>
+                    </div>
+                  </div>
+                  <ChevronRight className="text-stone-400 group-hover:text-white" />
+                </a>
+
+                <a href="#" className="flex items-center justify-between p-4 bg-white/10 hover:bg-amber-600/50 rounded-2xl transition-colors group">
+                  <div className="flex items-center gap-4">
+                    <div className="w-12 h-12 bg-gradient-to-tr from-yellow-400 via-red-500 to-purple-500 rounded-full flex items-center justify-center text-white">
+                      <Instagram size={24} />
+                    </div>
+                    <div>
+                      <h4 className="font-medium text-white">Nosso Instagram</h4>
+                      <p className="text-sm text-stone-400 group-hover:text-stone-200">@aurumcafe</p>
+                    </div>
+                  </div>
+                  <ChevronRight className="text-stone-400 group-hover:text-white" />
+                </a>
+
+                <a href="tel:+551133330000" className="flex items-center justify-between p-4 bg-white/10 hover:bg-amber-600/50 rounded-2xl transition-colors group">
+                  <div className="flex items-center gap-4">
+                    <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center text-white">
+                      <Phone size={24} />
+                    </div>
+                    <div>
+                      <h4 className="font-medium text-white">Ligar na Loja</h4>
+                      <p className="text-sm text-stone-400 group-hover:text-stone-200">(11) 3333-0000</p>
+                    </div>
+                  </div>
+                  <ChevronRight className="text-stone-400 group-hover:text-white" />
+                </a>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-[2rem] p-8 shadow-2xl">
+              <h3 className="text-2xl font-serif text-amber-950 mb-6">Envie uma Mensagem</h3>
+              <form className="space-y-4" onSubmit={(e) => e.preventDefault()}>
+                <div>
+                  <label className="block text-sm font-medium text-stone-600 mb-1">Nome</label>
+                  <input type="text" className="w-full px-4 py-3 rounded-xl bg-[#FAF7F2] border-transparent focus:border-amber-500 focus:bg-white focus:ring-0 transition-colors text-stone-800 outline-none" placeholder="Seu nome" />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-stone-600 mb-1">E-mail</label>
+                  <input type="email" className="w-full px-4 py-3 rounded-xl bg-[#FAF7F2] border-transparent focus:border-amber-500 focus:bg-white focus:ring-0 transition-colors text-stone-800 outline-none" placeholder="seu@email.com" />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-stone-600 mb-1">Mensagem</label>
+                  <textarea rows="4" className="w-full px-4 py-3 rounded-xl bg-[#FAF7F2] border-transparent focus:border-amber-500 focus:bg-white focus:ring-0 transition-colors text-stone-800 outline-none resize-none" placeholder="Como podemos ajudar?"></textarea>
+                </div>
+                <button type="submit" className="w-full py-4 bg-amber-900 hover:bg-amber-950 text-white rounded-xl font-medium transition-colors flex items-center justify-center gap-2 mt-4">
+                  Enviar Mensagem <Send size={18} />
+                </button>
+              </form>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      {/* --- FOOTER --- */}
+      <footer className="bg-[#150F0B] text-stone-400 py-12 border-t border-white/10">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="flex flex-col md:flex-row justify-between items-center gap-6">
+            
+            <div className="flex items-center gap-2">
+              <Coffee className="text-amber-600" size={24} />
+              <span className="font-serif font-bold text-xl text-white">
+                Aurum Café
+              </span>
+            </div>
+
+            <div className="text-center md:text-left text-sm">
+              <p>&copy; {new Date().getFullYear()} Aurum Café. Todos os direitos reservados.</p>
+            </div>
+
+            <div className="flex gap-4">
+              <a href="#" className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-amber-600 hover:text-white transition-colors">
+                <Instagram size={18} />
+              </a>
+              <a href="#" className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-amber-600 hover:text-white transition-colors">
+                <Mail size={18} />
+              </a>
+            </div>
+
+          </div>
+        </div>
+      </footer>
+
+      {/* --- FLOATING WHATSAPP BUTTON --- */}
+      <a 
+        href="https://wa.me/5511999990000" 
+        target="_blank" 
+        rel="noopener noreferrer"
+        className="fixed bottom-6 right-6 z-50 bg-[#25D366] text-white p-4 rounded-full shadow-lg hover:shadow-2xl hover:scale-110 transition-all duration-300 flex items-center justify-center"
+        aria-label="Contatar por WhatsApp"
+      >
+        <MessageCircle size={28} />
+      </a>
+
+    </div>
+  );
+}
